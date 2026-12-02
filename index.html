@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>졸업까지</title>
+<style>
+/* VOICE: 조용하고 단정한 Apple식 도구. 숫자 하나가 말하게 한다.
+   IDEA: 매일 한 장씩 넘기는 일력. 큰 숫자, 그 아래 오늘의 한 줄.
+   PICTURE: 거대한 D-day 숫자, 그리고 고교 3년을 주 단위로 채운 칸.
+   COLOUR and TYPE: 흰색, #f5f5f7, 절제된 파란색 #0071e3 하나. 시스템 서체.
+   LAYOUT: D-day → 오늘 할 일 → 달력(데스크톱은 달력과 계획 나란히) → 3년의 주 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
+ --ink2:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#3a3a3c);--fill:light-dark(#f5f5f7,#2c2c2e);
+ --blue:light-dark(#0071e3,#2997ff);--blue-ink:light-dark(#0066cc,#2997ff);--blue-soft:light-dark(#e8f1fc,#0b2a4a);
+ --past:light-dark(#d9d9de,#48484a);--hatch:light-dark(#e3e3e8,#3a3a3c);
+ --ease:cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;word-break:keep-all}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) calc(48px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:calc(12px + env(safe-area-inset-top));min-height:56px}
+.top b{font-size:15px;font-weight:600;color:var(--ink2)}
+.press{transition:transform .12s var(--ease),opacity .12s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.press:active{transform:scale(.96);opacity:.75}
+.ghost{border:0;background:transparent;color:var(--blue-ink);min-height:44px;padding:0 4px;font-size:15px}
+.ghost:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+/* hero */
+.hero{text-align:center;padding:28px 0 36px}
+.eyebrow{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:0}
+.num{display:inline-flex;flex-direction:column;align-items:center;border:0;background:none;padding:4px 12px;border-radius:20px}
+.big{font-size:clamp(64px,22vw,128px);font-weight:700;letter-spacing:-.045em;line-height:1.02;font-variant-numeric:tabular-nums}
+.big.word{font-size:clamp(48px,15vw,96px)}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:6px;font-size:15px;color:var(--ink2)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:light-dark(#e8e8ed,#2c2c2e);color:var(--ink2);vertical-align:middle}
+.hint{font-size:13px;color:var(--ink2);margin-top:4px}
+.chev{display:inline-block;transition:transform .2s var(--ease)}
+.num[aria-expanded=true] .chev{transform:rotate(180deg)}
+.big.mid{font-size:clamp(40px,13vw,96px);letter-spacing:-.035em}
+.ctrl{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px auto 0;max-width:520px}
+.ctrl .seg{margin:0;width:min(260px,100%);background:light-dark(#e8e8ed,#2c2c2e)}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.ctrl .seg button{min-height:36px;font-size:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-size:14px;font-weight:600;color:var(--ink2)}
+.chip[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-ink)}
+.chip[aria-pressed=true]::before{content:"✓ "}
+.chip[aria-pressed=false]::before{content:"＋ "}
+.life{max-width:420px;margin:16px auto 0;text-align:left}
+.life .lt{display:flex;justify-content:space-between;font-size:14px;color:var(--ink2);margin-bottom:6px}
+.life .lt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.lifebar{height:8px;border-radius:99px;background:light-dark(#e3e3e8,#2c2c2e);overflow:hidden}
+.lifebar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.calc{margin:14px auto 0;max-width:520px;background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.7;text-align:left}
+.calc .eq{font-variant-numeric:tabular-nums}
+.calc small{display:block;color:var(--ink2);font-size:13px;margin-top:6px}
+
+/* cards */
+.card{background:var(--card);border-radius:18px;padding:20px}
+.h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 2px}
+.sub{font-size:14px;color:var(--ink2);margin:0 0 14px}
+.todaycard{max-width:640px;margin:0 auto 40px}
+.field{width:100%;min-height:52px;font-size:17px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px}
+.check{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:16px}
+.check input{appearance:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0;display:grid;place-items:center;flex:none;cursor:pointer}
+.check input:checked{background:var(--blue);border-color:var(--blue)}
+.check input:checked::after{content:"✓";color:#fff;font-size:15px;font-weight:700;line-height:1}
+.saved{font-size:13px;color:var(--ink2);margin-left:auto}
+
+/* calendar */
+.cal-sec{margin-bottom:40px}
+.cal-grid{display:grid;gap:16px}
+@media(min-width:900px){.cal-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;margin-bottom:12px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.wk{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.wk .d{width:100%;flex-direction:row;justify-content:flex-start;gap:12px;min-height:56px;padding:8px 12px;text-align:left}
+.wk .wd{font-size:13px;color:var(--ink2);width:1.4em;flex:none}
+.wk .n{min-width:2.2em;flex:none;text-align:center}
+.wk .d.sel .wd{color:#fff}
+.wk .pt{flex:1;font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wk .pt.empty{color:var(--ink2);font-size:14px}
+.wk .d.sel .pt.empty{color:rgba(255,255,255,.8)}
+.wk .mk{flex:none;width:16px;font-size:15px;height:auto}
+.yr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+@media(min-width:600px){.yr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mm-h{display:block;width:100%;border:0;background:none;text-align:left;font-size:15px;font-weight:700;padding:6px 2px;min-height:36px}
+.mm-h:hover{color:var(--blue-ink)}
+.mm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.mm b,.mm span{font-weight:400;font-size:11px;line-height:20px;height:20px;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums}
+.mm b{cursor:pointer}
+.mm .vac{background:repeating-linear-gradient(135deg,var(--hatch) 0 1.5px,transparent 1.5px 4px)}
+.mm .pl{box-shadow:inset 0 -2px 0 var(--ink2)}
+.mm .dn{background:var(--ink);color:var(--bg)}
+.mm .today{box-shadow:0 0 0 1.5px var(--blue);font-weight:700;color:var(--blue-ink)}
+.mm .sel{background:var(--blue);color:#fff}
+.ysum{font-size:14px;color:var(--ink2);margin:0 2px 12px}
+.units{display:inline-flex;margin:12px 0 4px}
+.units button{min-height:36px;padding:0 14px}
+.w.m{width:30px;height:30px;border-radius:7px;font-size:11px;display:grid;place-items:center;font-style:normal;color:var(--ink2);border-width:1.5px}
+.w.m.p{color:var(--ink)}.w.m.c{color:#fff;transform:none;box-shadow:0 0 0 3px var(--blue-soft)}
+.yrow{margin:10px 0 14px}
+.yrow .yl{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.yrow .yl span{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:99px;border:1.5px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--past)}
+.yrow.c .bar{border-color:var(--blue)}.yrow.c .bar i{background:var(--blue)}
+.calhead{display:flex;align-items:center;gap:4px;margin-bottom:10px}
+.calhead h3{font-size:20px;font-weight:700;margin:0 auto 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.icon{width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);font-size:18px;display:grid;place-items:center}
+.pillbtn{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--fill);font-size:14px;font-weight:600}
+.dows,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dows span{text-align:center;font-size:12px;color:var(--ink2);padding:4px 0}
+.d{position:relative;min-height:48px;border:0;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0;font-variant-numeric:tabular-nums;font-size:16px}
+.d:hover{background:var(--fill)}
+.d.vac{background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 7px)}
+.d.today .n{box-shadow:0 0 0 2px var(--blue);border-radius:99px;padding:0 7px;font-weight:700;color:var(--blue-ink)}
+.d.sel{background:var(--blue);color:#fff}
+.d.sel .n{color:#fff;box-shadow:none}
+.d.sel.today .n{box-shadow:0 0 0 2px #fff}
+.mk{font-size:11px;line-height:1;height:12px;font-weight:700}
+.d .dot{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-top:3px;opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;vertical-align:-2px;margin-right:5px;font-style:normal}
+.lg-today{width:18px;height:14px;border-radius:99px;box-shadow:inset 0 0 0 2px var(--blue)}
+.lg-sel{width:14px;height:14px;border-radius:4px;background:var(--blue)}
+.lg-vac{width:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(135deg,var(--ink2) 0 1.5px,transparent 1.5px 5px)}
+.side .h2{font-size:20px}
+.del{color:var(--ink2)}
+
+/* weeks */
+.weeks{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 10px}
+.w{width:11px;height:11px;border-radius:3px;border:1.5px solid var(--line)}
+.w.p{background:var(--past);border-color:var(--past)}
+.w.c{background:var(--blue);border-color:var(--blue);transform:scale(1.25)}
+.wtext{font-size:17px;font-weight:600;margin:0}
+.wtext em{font-style:normal;color:var(--blue-ink)}
+
+/* sheet */
+.layer{position:fixed;inset:0;z-index:20}
+.layer[hidden]{display:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .22s var(--ease)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 20px calc(28px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .26s var(--ease)}
+.layer.open .scrim{opacity:1}.layer.open .sheet{transform:none}
+@media(min-width:700px){.sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(580px,92vw);max-height:86vh;border-radius:20px;opacity:0;transform:translate(-50%,-47%)}.layer.open .sheet{opacity:1;transform:translate(-50%,-50%)}}
+.sh-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;background:var(--bg);padding:8px 0;z-index:1}
+.sh-top h2{font-size:20px;margin:0}
+.group{background:var(--card);border-radius:14px;padding:4px 16px;margin:14px 0 6px}
+.gtitle{font-size:13px;color:var(--ink2);margin:20px 4px 0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line label{font-size:16px}
+.pick{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:60%}
+input[type=date]{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.switch{appearance:none;width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch:checked{background:var(--blue)}.switch:checked::after{transform:translateX(20px)}
+.vac-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.vac-item:last-child{border-bottom:0}
+.vac-item .vname{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font-size:16px;font-weight:600;padding:6px 0;margin-bottom:8px}
+.vac-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.vac-dates span{color:var(--ink2)}
+.err{color:var(--ink);font-size:13px;background:var(--fill);border-radius:8px;padding:6px 10px;margin-top:8px}
+.err::before{content:"확인해 주세요: ";font-weight:600}
+.addbtn{width:100%;min-height:48px;border:0;background:transparent;color:var(--blue-ink);font-size:16px;font-weight:600;text-align:left}
+.note{font-size:13px;color:var(--ink2);margin:14px 4px 0}
+.reset{display:block;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.press:active{transform:none}}
+@media(max-width:380px){.card{padding:16px}.d{min-height:46px;font-size:15px}.icon{width:44px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <b>졸업까지</b>
+    <button class="ghost press" id="openSettings" type="button" aria-haspopup="dialog">설정</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <h1 class="eyebrow" id="heroTitle">졸업까지</h1>
+      <button class="num press" id="numBtn" type="button" aria-expanded="false" aria-controls="calc">
+        <span class="big" id="big">D-0</span>
+      </button>
+      <div class="meta">
+        <span id="basis">방학 제외, 주말 포함</span>
+        <span class="pill" id="exampleBadge">예시 일정</span>
+      </div>
+      <div class="hint" id="whoLine" hidden></div>
+      <div class="ctrl">
+        <div class="seg" role="group" aria-label="남은 시간 단위">
+          <button type="button" class="press" data-tu="day">일</button>
+          <button type="button" class="press" data-tu="hour">시간</button>
+          <button type="button" class="press" data-tu="min">분</button>
+        </div>
+        <div class="chips">
+          <button type="button" class="chip press" id="chipVac">방학 빼기</button>
+          <button type="button" class="chip press" id="chipWk">주말 빼기</button>
+        </div>
+      </div>
+      <div class="life" id="life">
+        <div class="lt"><span>고등학교 생활</span><b id="lifeText"></b></div>
+        <div class="lifebar" role="progressbar" aria-label="고등학교 생활 진행률" aria-valuemin="0" aria-valuemax="100" id="lifeBar"><i id="lifeFill"></i></div>
+      </div>
+      <div class="hint" style="margin-top:12px">숫자를 누르면 계산 근거가 보여요 <span class="chev" aria-hidden="true">⌄</span></div>
+      <div class="calc" id="calc" hidden></div>
+      <div><button class="ghost press" id="mySchool" type="button">내 학교 일정 입력</button></div>
+    </section>
+
+    <section class="card todaycard" aria-labelledby="todayTitle">
+      <h2 class="h2" id="todayTitle">오늘 꼭 해낼 한 가지</h2>
+      <p class="sub" id="todayDate"></p>
+      <div id="todayEditor"></div>
+    </section>
+
+    <section class="cal-sec" aria-labelledby="calTitle">
+      <h2 class="h2" id="calTitle" style="margin:0 4px 12px">달력</h2>
+      <div class="cal-grid">
+        <div class="card">
+          <div class="seg" role="group" aria-label="달력 보기 단위">
+            <button type="button" class="press" data-view="week">주</button>
+            <button type="button" class="press" data-view="month">월</button>
+            <button type="button" class="press" data-view="year">년</button>
+          </div>
+          <div class="calhead">
+            <h3 id="monthLabel" aria-live="polite"></h3>
+            <button class="icon press" id="prevM" type="button" aria-label="이전">‹</button>
+            <button class="icon press" id="nextM" type="button" aria-label="다음">›</button>
+            <button class="pillbtn press" id="goToday" type="button">오늘로</button>
+          </div>
+          <p class="ysum" id="ysum" hidden></p>
+          <div class="dows" id="dows" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="days" id="days" aria-labelledby="monthLabel"></div>
+          <div class="legend">
+            <span><i class="lg-today"></i>오늘</span>
+            <span><i class="lg-sel"></i>선택한 날</span>
+            <span><i class="lg-vac"></i>방학</span>
+            <span><i>•</i>계획 있음</span>
+            <span><i>✓</i>완료</span>
+          </div>
+        </div>
+        <div class="card side" aria-live="polite">
+          <h3 class="h2" id="selTitle"></h3>
+          <p class="sub" id="selSub"></p>
+          <div id="selEditor"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="wkTitle">
+      <h2 class="h2" id="wkTitle">고등학교 3년, 한 칸에 한 주</h2>
+      <p class="sub" id="wkSub"></p>
+      <div class="seg units" role="group" aria-label="칸 단위">
+        <button type="button" class="press" data-unit="week">주</button>
+        <button type="button" class="press" data-unit="month">월</button>
+        <button type="button" class="press" data-unit="year">년</button>
+      </div>
+      <p class="wtext" id="wkText"></p>
+      <div class="weeks" id="weeks" role="img"></div>
+      <div class="legend" id="wkLegend"></div>
+    </section>
+  </main>
+</div>
+
+<div class="layer" id="layer" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle" id="sheet">
+    <div class="sh-top">
+      <h2 id="shTitle">설정</h2>
+      <button class="ghost press" id="closeSettings" type="button" style="font-weight:600">완료</button>
+    </div>
+
+    <p class="gtitle" id="profileTitle">내 학교와 학년</p>
+    <div class="group">
+      <div class="line"><label for="optSchool">학교</label>
+        <select id="optSchool" class="pick"></select></div>
+      <div class="line"><label for="optGrade">올해 학년</label>
+        <select id="optGrade" class="pick"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div>
+      <button class="addbtn press" id="applySchool" type="button">이 학교 일정 불러오기</button>
+    </div>
+    <p class="note" id="schoolStatus" style="margin-top:6px"></p>
+
+    <p class="gtitle">계산 기준</p>
+    <div class="group">
+      <div class="line">
+        <label for="optWeekend">주말도 남은 날에서 빼기</label>
+        <input type="checkbox" class="switch" id="optWeekend">
+      </div>
+    </div>
+    <div class="group" style="margin-top:8px">
+      <div class="line">
+        <label for="optVac">방학도 남은 날에서 빼기</label>
+        <input type="checkbox" class="switch" id="optVac">
+      </div>
+    </div>
+    <p class="note" style="margin-top:6px">방학을 뺄 때는 시작일과 종료일을 모두 빼고 셉니다. 겹치는 방학이나 방학 중 주말은 한 번만 빼요.</p>
+
+    <p class="gtitle" id="schoolTitle">내 학교 일정</p>
+    <div class="group">
+      <div class="line"><label for="optEntry">입학일</label><input type="date" id="optEntry" min="2000-01-01" max="2100-12-31"></div>
+      <div class="line"><label for="optGrad">졸업일</label><input type="date" id="optGrad" min="2000-01-01" max="2100-12-31"></div>
+    </div>
+    <div id="schedErr"></div>
+
+    <p class="gtitle">방학 기간</p>
+    <div class="group">
+      <div id="vacList"></div>
+      <button class="addbtn press" id="addVac" type="button">+ 방학 추가</button>
+    </div>
+    <p class="note" id="exampleNote">지금 보이는 날짜는 예시예요. 실제 학교 학사일정이 아니니 위에서 학교를 고르거나 학교 공지에 맞게 바꿔 주세요.</p>
+    <button class="ghost press reset" id="resetExample" type="button">예시 일정으로 되돌리기</button>
+
+    <p class="gtitle">저장</p>
+    <p class="note" style="margin-top:6px">계획과 학사일정은 로그인 없이 지금 쓰는 이 브라우저에만 저장돼요.</p>
+
+    <p class="gtitle">학사일정 출처</p>
+    <p class="note" style="margin-top:6px">학교 목록과 2026학년도 방학, 졸업식 날짜는 교육부 NEIS 교육정보 개방 포털(open.neis.go.kr)에 학교가 올린 학사일정에서 2026년 12월 3일에 가져왔어요. 2027학년도부터는 아직 발표 전이라 올해와 같은 시기로 맞춘 예상 날짜이고, "(예상)"이라고 표시돼요. 학교 사정으로 바뀔 수 있으니 학교 공지와 꼭 맞춰 보세요.</p>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- 날짜 계산 (순수 함수) ---------- */
+/*CALC_START*/
+const DAY = 86400000;
+const toNum = s => { const [y,m,d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m-1, d) / DAY); };
+const toStr = n => { const d = new Date(n*DAY); return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'); };
+const dow = n => new Date(n*DAY).getUTCDay();
+const isWeekend = n => { const w = dow(n); return w === 0 || w === 6; };
+const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s >= '2000-01-01' && s <= '2100-12-31';
+function computeRemaining(today, grad, vacations, excludeWeekends, excludeVacations = true){
+  const t = toNum(today), g = toNum(grad);
+  if (t === g) return {status:'dday'};
+  if (t > g) return {status:'done'};
+  const end = g - 1, total = end - t + 1;
+  const vac = new Set();
+  for (const v of vacations){
+    if (!validDate(v.start) || !validDate(v.end)) continue;
+    let a = toNum(v.start), b = toNum(v.end);
+    if (b < a) continue;
+    a = Math.max(a, t); b = Math.min(b, end);
+    for (let i = a; i <= b; i++) vac.add(i);
+  }
+  const exV = excludeVacations !== false;
+  let weekend = 0;
+  for (let i = t; i <= end; i++) if ((!exV || !vac.has(i)) && isWeekend(i)) weekend++;
+  const todayCounted = !(exV && vac.has(t)) && !(excludeWeekends && isWeekend(t));
+  return {status:'count', total, vacation:vac.size, weekend, todayCounted,
+    remaining: total - (exV ? vac.size : 0) - (excludeWeekends ? weekend : 0)};
+}
+/*CALC_END*/
+const weekStart = n => n - ((dow(n) + 6) % 7);
+function todayKST(){
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date())) p[x.type] = x.value;
+  return p.year+'-'+p.month+'-'+p.day;
+}
+const WD = ['일','월','화','수','목','금','토'];
+const label = s => { const n = toNum(s), d = new Date(n*DAY); return (d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+WD[dow(n)]+'요일'; };
+const labelY = s => s.slice(0,4)+'년 '+label(s);
+
+/* ---------- 상태와 저장 ---------- */
+const KEY = 'jolupkkaji-v1';
+const EXAMPLE = () => ({entry:'2026-03-02', grad:'2029-02-09', vacations:[
+  {id:'e1',label:'1학년 여름방학 (예시)',start:'2026-07-22',end:'2026-08-16'},
+  {id:'e2',label:'1학년 겨울방학 (예시)',start:'2026-12-31',end:'2027-02-28'},
+  {id:'e3',label:'2학년 여름방학 (예시)',start:'2027-07-22',end:'2027-08-16'},
+  {id:'e4',label:'2학년 겨울방학 (예시)',start:'2027-12-31',end:'2028-02-29'},
+  {id:'e5',label:'3학년 여름방학 (예시)',start:'2028-07-21',end:'2028-08-15'},
+  {id:'e6',label:'3학년 겨울방학 (예시)',start:'2028-12-31',end:'2029-02-08'}]});
+/* NEIS에서 가져온 2026학년도 학사일정. vac: 학생이 쉬는 기간, grad: 졸업식(없으면 null) */
+const DATA_SY = 2026;
+const SCHOOLS = /*SCHOOL_DATA*/[{"id":"7010817","name":"서울국제고","type":"국제고","region":"서울","vac":[["2026-07-22","2026-08-14"],["2027-01-01","2027-01-31"],["2027-02-05","2027-02-28"]],"grad":null,"gradGuess":"2027-02-04"},{"id":"7150369","name":"부산국제고","type":"국제고","region":"부산","vac":[["2026-07-23","2026-08-09"],["2027-01-01","2027-02-28"]],"grad":"2026-12-30"},{"id":"7240450","name":"대구국제고","type":"국제고","region":"대구","vac":[["2026-07-22","2026-08-09"],["2026-12-25","2027-01-31"],["2027-02-05","2027-02-28"]],"grad":"2027-02-04"},{"id":"7310334","name":"인천국제고","type":"국제고","region":"인천","vac":[["2026-07-22","2026-08-09"],["2026-12-24","2027-01-31"],["2027-02-05","2027-02-28"]],"grad":"2027-02-03"},{"id":"7530977","name":"고양국제고","type":"국제고","region":"경기","vac":[["2026-07-22","2026-08-10"],["2027-01-01","2027-02-28"]],"grad":null,"gradGuess":"2026-12-31"},{"id":"7530976","name":"동탄국제고","type":"국제고","region":"경기","vac":[["2026-07-22","2026-08-07"],["2027-01-04","2027-01-29"]],"grad":null,"gradGuess":"2027-02-05"},{"id":"7530776","name":"청심국제고","type":"국제고","region":"경기","vac":[["2026-07-17","2026-08-17"],["2027-01-13","2027-02-28"]],"grad":"2027-01-12"},{"id":"9300108","name":"세종국제고","type":"국제고","region":"세종","vac":[["2026-07-17","2026-08-10"],["2027-01-01","2027-01-27"],["2027-01-30","2027-02-28"]],"grad":"2027-01-28"},{"id":"7010143","name":"대원외고","type":"외고","region":"서울","vac":[["2026-07-17","2026-08-10"],["2026-12-28","2027-01-22"],["2027-02-04","2027-02-26"]],"grad":"2027-02-03"},{"id":"7010145","name":"대일외고","type":"외고","region":"서울","vac":[["2026-07-20","2026-08-11"],["2027-01-04","2027-01-15"],["2027-01-20","2027-02-26"]],"grad":"2027-02-15"},{"id":"7010160","name":"명덕외고","type":"외고","region":"서울","vac":[["2026-07-17","2026-08-17"],["2027-01-05","2027-01-29"],["2027-02-13","2027-02-28",1]],"grad":"2027-02-12"},{"id":"7010188","name":"서울외고","type":"외고","region":"서울","vac":[["2026-07-21","2026-08-12"],["2027-01-09","2027-02-28"]],"grad":"2027-01-08"},{"id":"7010230","name":"이화외고","type":"외고","region":"서울","vac":[["2026-07-17","2026-08-17"],["2027-01-01","2027-01-27"],["2027-02-05","2027-02-28"]],"grad":null,"gradGuess":"2027-02-04"},{"id":"7010259","name":"한영외고","type":"외고","region":"서울","vac":[["2026-07-23","2026-08-11"],["2026-12-31","2027-02-02"],["2027-02-04","2027-02-26"]],"grad":"2027-02-04"},{"id":"7150141","name":"부산외고","type":"외고","region":"부산","vac":[["2026-07-25","2026-08-17"],["2026-12-25","2027-01-31"],["2027-02-10","2027-02-26"]],"grad":"2027-02-05"},{"id":"7240063","name":"대구외고","type":"외고","region":"대구","vac":[["2026-07-20","2026-08-05"],["2026-12-24","2027-01-31"],["2027-02-04","2027-02-28"]],"grad":"2027-02-03"},{"id":"7310350","name":"미추홀외고","type":"외고","region":"인천","vac":[["2026-07-23","2026-08-04"],["2027-01-01","2027-02-01"],["2027-02-05","2027-02-28"]],"grad":"2027-02-03"},{"id":"7310242","name":"인천외고","type":"외고","region":"인천","vac":[["2026-07-22","2026-08-14"],["2027-01-04","2027-01-15"],["2027-01-21","2027-02-19"],["2027-02-24","2027-02-26"]],"grad":"2027-01-22"},{"id":"7430037","name":"대전외고","type":"외고","region":"대전","vac":[["2026-07-20","2026-08-07"],["2027-01-01","2027-02-12"],["2027-02-17","2027-02-28"]],"grad":"2027-01-06"},{"id":"7480141","name":"울산외고","type":"외고","region":"울산","vac":[["2026-07-21","2026-08-23"],["2027-01-15","2027-02-28"]],"grad":null,"gradGuess":"2027-01-14"},{"id":"7530909","name":"경기외고","type":"외고","region":"경기","vac":[["2026-07-22","2026-08-09"],["2026-12-30","2027-02-28"]],"grad":"2027-02-04"},{"id":"7530552","name":"고양외고","type":"외고","region":"경기","vac":[["2026-07-18","2026-08-16"],["2027-01-01","2027-02-14"],["2027-02-20","2027-02-28"]],"grad":null,"gradGuess":"2027-02-19"},{"id":"7530146","name":"과천외고","type":"외고","region":"경기","vac":[["2026-07-22","2026-08-17"],["2027-01-07","2027-02-26"]],"grad":"2027-01-06"},{"id":"7530745","name":"김포외고","type":"외고","region":"경기","vac":[["2026-07-27","2026-08-14"],["2026-12-28","2027-01-31"],["2027-02-05","2027-02-26"]],"grad":"2027-02-05"},{"id":"7530655","name":"동두천외고","type":"외고","region":"경기","vac":[["2026-07-24","2026-08-07"],["2026-12-31","2027-02-28"]],"grad":"2026-12-30"},{"id":"7530762","name":"성남외고","type":"외고","region":"경기","vac":[["2026-07-23","2026-08-04"],["2026-12-28","2027-02-26"]],"grad":"2026-12-24"},{"id":"7530761","name":"수원외고","type":"외고","region":"경기","vac":[["2026-07-17","2026-08-02",1],["2026-12-25","2027-02-28",1]],"grad":"2026-12-24"},{"id":"7530187","name":"안양외고","type":"외고","region":"경기","vac":[["2026-07-22","2026-08-12"],["2027-01-01","2027-02-02"],["2027-02-04","2027-02-23"],["2027-02-27","2027-02-28"]],"grad":"2027-02-03"},{"id":"8000551","name":"충북외고","type":"외고","region":"충북","vac":[["2026-07-22","2026-08-14"],["2026-12-31","2027-01-29"],["2027-02-10","2027-02-28"]],"grad":"2027-02-04"},{"id":"8140252","name":"충남외고","type":"외고","region":"충남","vac":[["2026-07-20","2026-08-14"],["2027-01-04","2027-01-29"],["2027-02-05","2027-02-26"]],"grad":"2027-02-04"},{"id":"8321114","name":"전북외고","type":"외고","region":"전북","vac":[["2026-07-24","2026-08-07"],["2026-12-25","2027-02-01"],["2027-02-06","2027-02-28"]],"grad":"2027-02-05"},{"id":"7140162","name":"전남외고","type":"외고","region":"전남","vac":[["2026-07-20","2026-08-14"],["2027-01-08","2027-02-26"]],"grad":"2027-01-07"},{"id":"8750079","name":"경북외고","type":"외고","region":"경북","vac":[["2026-07-21","2026-08-11"],["2026-12-31","2027-01-31"],["2027-02-06","2027-02-28"]],"grad":"2027-02-03"},{"id":"9010083","name":"경남외고","type":"외고","region":"경남","vac":[["2026-07-27","2026-08-07"],["2026-12-28","2027-02-12"],["2027-02-25","2027-02-26"]],"grad":"2027-02-19"},{"id":"9010322","name":"김해외고","type":"외고","region":"경남","vac":[["2026-07-20","2026-08-07"],["2026-12-24","2027-01-05"],["2027-01-07","2027-02-04"],["2027-02-06","2027-02-28"]],"grad":"2027-01-06"},{"id":"9290068","name":"제주외고","type":"외고","region":"제주","vac":[["2026-07-22","2026-08-09"],["2027-01-01","2027-02-28"]],"grad":"2026-12-31"}];
+const shiftDays = years => Math.round(365.2425 * years / 7) * 7; /* 요일을 맞춘 1년 단위 이동 */
+const schoolYearOf = s => +s.slice(5,7) >= 3 ? +s.slice(0,4) : +s.slice(0,4) - 1;
+function vacName(s, e){
+  const m = +s.slice(5,7);
+  if (m >= 6 && m <= 9) return '여름방학';
+  if (m === 2 || (m === 1 && toNum(e) - toNum(s) < 20 && +e.slice(5,7) === 2)) return '학년말 방학';
+  return '겨울방학';
+}
+/* 학교와 학년으로 일정 만들기. 올해 학년도는 NEIS 공식, 그 뒤는 예상 */
+function buildSchedule(sc, grade, todayStr){
+  const sy = schoolYearOf(todayStr), entryY = sy - (grade - 1), lastSY = entryY + 2;
+  const vacations = [];
+  for (let y = sy; y <= lastSY; y++){
+    const off = shiftDays(y - DATA_SY), est = y !== DATA_SY;
+    sc.vac.forEach(([s, e, derived], i) => {
+      const ns = toStr(toNum(s) + off), ne = toStr(toNum(e) + off);
+      const tag = est ? ' (예상)' : derived ? ' (NEIS 방학식, 종업식 기준 추정)' : ' (NEIS)';
+      vacations.push({id:'s'+y+'_'+i, label: y+'학년도 '+vacName(s, e)+tag, start:ns, end:ne, src: est || derived ? 'est' : 'neis'});
+    });
+  }
+  const gOff = shiftDays(lastSY - DATA_SY);
+  const grad = toStr(toNum(sc.grad || sc.gradGuess) + gOff);
+  return {entry: entryY+'-03-02', grad, vacations, gradEst: !sc.grad || lastSY !== DATA_SY};
+}
+let S = {excludeWeekends:false, isExample:true, ...EXAMPLE(), plans:{}, profile:null, gradEst:false};
+try { const raw = localStorage.getItem(KEY); if (raw) S = {...S, ...JSON.parse(raw)}; } catch(e){}
+let storageOK = true;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ storageOK = false; } }
+
+let today = todayKST();
+const ui = {sel: today, y: +today.slice(0,4), m: +today.slice(5,7)-1, calcOpen:false, view: S.view || 'month', unit: S.unit || 'week'};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- D-day ---------- */
+function nowKSTMinutes(){ /* 한국 시간 기준 오늘 0시부터 지난 분 */
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date())) p[x.type] = x.value;
+  return (+p.hour) * 60 + (+p.minute);
+}
+const minutesLeftToday = () => 1440 - nowKSTMinutes();
+function lifePercent(){
+  if (!validDate(S.entry) || !validDate(S.grad) || S.entry >= S.grad) return null;
+  const now = toNum(today) + nowKSTMinutes() / 1440, a = toNum(S.entry), b = toNum(S.grad);
+  return Math.max(0, Math.min(100, (now - a) / (b - a) * 100));
+}
+function renderHero(){
+  const exV = S.excludeVacations !== false, tu = S.timeUnit || 'day';
+  const r = computeRemaining(today, S.grad, S.vacations, S.excludeWeekends, exV);
+  const big = $('big'), nf = n => n.toLocaleString('ko-KR');
+  const mins = r.status === 'count' ? (r.remaining - (r.todayCounted ? 1 : 0)) * 1440 + (r.todayCounted ? minutesLeftToday() : 0) : 0;
+  big.classList.toggle('word', r.status !== 'count');
+  big.classList.toggle('mid', r.status === 'count' && tu !== 'day');
+  big.textContent = r.status === 'dday' ? 'D-DAY' : r.status === 'done' ? '졸업했어요'
+    : tu === 'hour' ? nf(Math.floor(mins / 60)) + '시간' : tu === 'min' ? nf(mins) + '분' : 'D-' + r.remaining;
+  $('numBtn').setAttribute('aria-label', r.status === 'count' ? '졸업까지 '+big.textContent.replace('D-','')+(tu==='day'?'일':'')+' 남음, 계산 근거 보기' : big.textContent);
+  $('basis').textContent = (exV ? '방학 제외' : '방학 포함') + ', ' + (S.excludeWeekends ? '주말 제외' : '주말 포함');
+  document.querySelectorAll('[data-tu]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tu === tu));
+  $('chipVac').setAttribute('aria-pressed', exV); $('chipWk').setAttribute('aria-pressed', !!S.excludeWeekends);
+  const pct = lifePercent();
+  $('life').hidden = pct === null;
+  if (pct !== null){ $('lifeText').textContent = pct.toFixed(1) + '% 지남'; $('lifeFill').style.width = pct + '%'; $('lifeBar').setAttribute('aria-valuenow', pct.toFixed(1)); }
+  const hasEst = S.gradEst || S.vacations.some(v => v.src === 'est');
+  const badge = $('exampleBadge');
+  badge.textContent = S.isExample ? '예시 일정' : '일부 예상 일정';
+  badge.hidden = !(S.isExample || hasEst);
+  const sc = S.profile && SCHOOLS.find(x => x.id === S.profile.school);
+  $('whoLine').hidden = !S.profile;
+  if (S.profile) $('whoLine').textContent = (sc ? sc.name : '목록에 없는 학교') + ', 올해 ' + S.profile.grade + '학년 기준' + (S.edited ? ', 직접 고친 날짜 포함' : '');
+  const c = $('calc');
+  if (r.status !== 'count'){
+    c.innerHTML = r.status === 'dday' ? '오늘이 졸업일이에요. 축하해요!' : labelY(S.grad)+'에 졸업했어요.';
+  } else {
+    const parts = ['졸업 전날까지 전체 <b>'+r.total+'일</b>'];
+    if (exV) parts.push('방학 <b>'+r.vacation+'일</b>');
+    if (S.excludeWeekends) parts.push((exV ? '방학 밖 주말' : '주말') + ' <b>'+r.weekend+'일</b>');
+    c.innerHTML = '<div class="eq">'+parts.join(' − ')+' = 남은 <b>'+r.remaining+'일</b></div>'
+      + (tu !== 'day' ? '<div class="eq" style="margin-top:4px">남은 '+r.remaining+'일을 시간으로 바꿨어요. '+(r.todayCounted ? '오늘은 자정까지 남은 '+nf(minutesLeftToday())+'분만 세요.' : '오늘은 빼는 날이라 내일부터 세요.')+'</div>' : '')
+      + '<small>'+label(today)+'(오늘, 한국 시간)부터 '+label(toStr(toNum(S.grad)-1))+'(졸업 전날)까지 셌어요.</small>';
+  }
+  c.hidden = !ui.calcOpen;
+  $('numBtn').setAttribute('aria-expanded', ui.calcOpen);
+}
+
+/* ---------- 계획 편집기 ---------- */
+const PH = '예: 틀린 수학 문제 3개를 풀이 없이 다시 풀기';
+function editorHTML(key){
+  return '<input class="field" type="text" maxlength="120" enterkeyhint="done" data-k="'+key+'" data-role="text" placeholder="'+PH+'" aria-label="할 일">'
+   + '<div class="row"><label class="check"><input type="checkbox" data-role="done" data-k="'+key+'"><span>해냈어요</span></label>'
+   + '<button type="button" class="ghost press del" data-role="clear" data-k="'+key+'">지우기</button>'
+   + '<span class="saved" data-role="saved" aria-live="polite"></span></div>';
+}
+function mountEditor(rootId, key){ $(rootId).innerHTML = editorHTML(key); syncEditor(rootId, dateOf(key)); }
+const dateOf = key => key === 'today' ? today : ui.sel;
+function syncEditor(rootId, date){
+  const root = $(rootId), p = S.plans[date] || {text:'', done:false};
+  const t = root.querySelector('[data-role=text]');
+  if (document.activeElement !== t) t.value = p.text;
+  root.querySelector('[data-role=done]').checked = !!p.done;
+  root.querySelector('[data-role=clear]').hidden = !p.text && !p.done;
+}
+let savedTimer;
+function setPlan(date, patch, root){
+  const p = {...(S.plans[date] || {text:'', done:false}), ...patch};
+  if (!p.text.trim() && !p.done) delete S.plans[date]; else S.plans[date] = p;
+  save();
+  const msg = root.querySelector('[data-role=saved]');
+  msg.textContent = storageOK ? '저장했어요' : '이 브라우저에서는 저장할 수 없어요';
+  clearTimeout(savedTimer); savedTimer = setTimeout(() => { msg.textContent = ''; }, 1600);
+  syncEditor('todayEditor', today); syncEditor('selEditor', ui.sel); renderCal();
+}
+function bindEditor(rootId){
+  const root = $(rootId);
+  root.addEventListener('input', e => { if (e.target.dataset.role === 'text') setPlan(dateOf(e.target.dataset.k), {text:e.target.value}, root); });
+  root.addEventListener('change', e => { if (e.target.dataset.role === 'done') setPlan(dateOf(e.target.dataset.k), {done:e.target.checked}, root); });
+  root.addEventListener('click', e => { const b = e.target.closest('[data-role=clear]'); if (b){ const d = dateOf(b.dataset.k); delete S.plans[d]; save(); syncEditor('todayEditor', today); syncEditor('selEditor', ui.sel); renderCal(); root.querySelector('[data-role=text]').focus(); } });
+  root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.role === 'text') e.target.blur(); });
+}
+
+/* ---------- 달력 ---------- */
+function vacOn(n){ return S.vacations.some(v => validDate(v.start) && validDate(v.end) && toNum(v.start) <= n && n <= toNum(v.end)); }
+function dayBtn(n, inner, extra){
+  const s = toStr(n), p = S.plans[s], cls = ['d','press'];
+  if (s === today) cls.push('today');
+  if (s === ui.sel) cls.push('sel');
+  if (vacOn(n)) cls.push('vac');
+  const desc = [label(s), s === today ? '오늘' : '', vacOn(n) ? '방학' : '', p && p.done ? '완료' : p && p.text ? '계획: '+p.text : ''].filter(Boolean).join(', ');
+  return '<button type="button" class="'+cls.join(' ')+'" data-d="'+s+'" aria-label="'+esc(desc)+'" aria-pressed="'+(s===ui.sel)+'"'+(s===today?' aria-current="date"':'')+'>'+inner+'</button>';
+}
+const mark = s => { const p = S.plans[s]; return '<span class="mk" aria-hidden="true">'+(p && p.done ? '✓' : p && p.text ? '<span class="dot"></span>' : '')+'</span>'; };
+function renderCal(){
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === ui.view));
+  const days = $('days'), names = {week:['이전 주','다음 주'], month:['이전 달','다음 달'], year:['이전 해','다음 해']}[ui.view];
+  $('prevM').setAttribute('aria-label', names[0]); $('nextM').setAttribute('aria-label', names[1]);
+  $('dows').hidden = ui.view !== 'month'; $('ysum').hidden = ui.view !== 'year';
+  let h = '';
+  if (ui.view === 'week'){
+    const a = toNum(ui.sel) - dow(toNum(ui.sel)), b = a + 6;
+    const fa = new Date(a*DAY), fb = new Date(b*DAY);
+    $('monthLabel').textContent = (fa.getUTCMonth()+1)+'월 '+fa.getUTCDate()+'일 – '+(fb.getUTCMonth()!==fa.getUTCMonth() ? (fb.getUTCMonth()+1)+'월 ' : '')+fb.getUTCDate()+'일';
+    days.className = 'wk';
+    for (let n = a; n <= b; n++){
+      const s = toStr(n), p = S.plans[s];
+      h += dayBtn(n, '<span class="wd">'+WD[dow(n)]+'</span><span class="n">'+new Date(n*DAY).getUTCDate()+'</span>'+(p && p.text ? '<span class="pt">'+esc(p.text)+'</span>' : '<span class="pt empty">'+(vacOn(n) ? '방학' : '계획 없음')+'</span>')+mark(s));
+    }
+  } else if (ui.view === 'month'){
+    days.className = 'days';
+    const first = Math.round(Date.UTC(ui.y, ui.m, 1)/DAY), lead = dow(first);
+    const daysIn = new Date(Date.UTC(ui.y, ui.m+1, 0)).getUTCDate();
+    $('monthLabel').textContent = ui.y+'년 '+(ui.m+1)+'월';
+    for (let i = 0; i < lead; i++) h += '<span></span>';
+    for (let d = 1; d <= daysIn; d++){ const n = first + d - 1; h += dayBtn(n, '<span class="n">'+d+'</span>'+mark(toStr(n))); }
+  } else {
+    days.className = 'yr';
+    $('monthLabel').textContent = ui.y+'년';
+    let planned = 0, done = 0, vac = 0;
+    for (let m = 0; m < 12; m++){
+      const first = Math.round(Date.UTC(ui.y, m, 1)/DAY), lead = dow(first), daysIn = new Date(Date.UTC(ui.y, m+1, 0)).getUTCDate();
+      h += '<div><button type="button" class="mm-h press" data-month="'+m+'" aria-label="'+ui.y+'년 '+(m+1)+'월 크게 보기">'+(m+1)+'월</button><div class="mm">';
+      for (let i = 0; i < lead; i++) h += '<span></span>';
+      for (let d = 1; d <= daysIn; d++){
+        const n = first + d - 1, s = toStr(n), p = S.plans[s], c = [];
+        if (vacOn(n)){ c.push('vac'); vac++; }
+        if (p && p.done){ c.push('dn'); done++; } else if (p && p.text){ c.push('pl'); }
+        if (p && p.text) planned++;
+        if (s === today) c.push('today');
+        if (s === ui.sel) c.push('sel');
+        h += '<b class="'+c.join(' ')+'" data-d="'+s+'" title="'+esc(label(s))+'">'+d+'</b>';
+      }
+      h += '</div></div>';
+    }
+    $('ysum').textContent = ui.y+'년: 계획한 날 '+planned+'일, 해낸 날 '+done+'일, 방학 '+vac+'일. 진한 칸은 완료, 밑줄은 계획이 있는 날이에요.';
+  }
+  days.innerHTML = h;
+}
+function renderSel(){
+  $('selTitle').textContent = label(ui.sel);
+  const n = toNum(ui.sel), bits = [];
+  if (ui.sel === today) bits.push('오늘');
+  else bits.push(n < toNum(today) ? (toNum(today)-n)+'일 전' : (n-toNum(today))+'일 뒤');
+  if (vacOn(n)) bits.push('방학 기간');
+  $('selSub').textContent = bits.join(', ') + '의 계획';
+  syncEditor('selEditor', ui.sel);
+}
+function select(s){ ui.sel = s; ui.y = +s.slice(0,4); ui.m = +s.slice(5,7)-1; renderCal(); renderSel(); }
+function setView(v){ ui.view = v; S.view = v; save(); renderCal(); }
+
+/* ---------- 주 단위 시각화 ---------- */
+function renderWeeks(){
+  document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === ui.unit));
+  const box = $('weeks'), txt = $('wkText'), U = {week:['주','한 주'], month:['달','한 달'], year:['해','한 학년']}[ui.unit];
+  $('wkTitle').textContent = '고등학교 3년, 한 칸에 ' + U[1];
+  $('wkSub').textContent = {week:'입학한 주부터 졸업하는 주까지 실제 달력의 주를 그대로 셌어요.', month:'입학한 달부터 졸업하는 달까지 달력의 달로 셌어요. 칸 안 숫자는 월이에요.', year:'3월에 시작해 다음 해 2월에 끝나는 학년도로 나눴어요. 막대는 그 학년이 얼마나 지났는지 보여 줘요.'}[ui.unit] + ' 방학도 함께 들어 있어요.';
+  $('wkLegend').innerHTML = ui.unit === 'year' ? '' : ['p','c',''].map((c,i) => '<span><i class="w '+c+'" style="display:inline-block;transform:none;width:11px;height:11px"></i>'+['지난 ','이번 ','앞으로의 '][i]+U[0]+'</span>').join('');
+  if (!validDate(S.entry) || !validDate(S.grad) || S.entry >= S.grad){ box.innerHTML = ''; txt.textContent = '입학일과 졸업일을 확인해 주세요.'; return; }
+  const tN = toNum(today), eN = toNum(S.entry), gN = toNum(S.grad);
+  let h = '', total, cur;
+  if (ui.unit === 'week'){
+    const a = weekStart(eN), b = weekStart(gN);
+    total = (b - a)/7 + 1; cur = (weekStart(tN) - a)/7;
+    for (let i = 0; i < total; i++) h += '<i class="w'+(i < cur ? ' p' : i === cur ? ' c' : '')+'"></i>';
+  } else if (ui.unit === 'month'){
+    const ym = s => +s.slice(0,4)*12 + +s.slice(5,7) - 1, a = ym(S.entry);
+    total = ym(S.grad) - a + 1; cur = ym(today) - a;
+    for (let i = 0; i < total; i++){ const m = (a + i) % 12 + 1; h += '<i class="w m'+(i < cur ? ' p' : i === cur ? ' c' : '')+'" title="'+Math.floor((a+i)/12)+'년 '+m+'월">'+m+'</i>'; }
+  } else {
+    const a = schoolYearOf(S.entry), last = schoolYearOf(S.grad);
+    total = last - a + 1; cur = schoolYearOf(today) - a;
+    for (let i = 0; i < total; i++){
+      const y = a + i, from = Math.max(toNum(y+'-03-01'), eN), to = Math.min(toNum((y+1)+'-03-01') - 1, gN - 1);
+      const pct = tN <= from ? 0 : tN > to ? 100 : Math.round((tN - from) / (to - from + 1) * 100);
+      h += '<div class="yrow'+(i === cur ? ' c' : '')+'"><div class="yl"><b>'+(i+1)+'학년</b><span>'+y+'.3 – '+(y+1)+'.2, '+pct+'% 지남</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+    }
+  }
+  box.style.display = ui.unit === 'year' ? 'block' : '';
+  box.innerHTML = h;
+  const unitWord = ui.unit === 'year' ? '학년' : U[0];
+  let t;
+  if (cur < 0) t = '입학까지 아직이에요. 전체 '+total+(ui.unit==='year'?'개 학년':U[0]);
+  else if (cur >= total) t = '전체 '+total+(ui.unit==='year'?'개 학년':U[0])+'을 모두 지나왔어요';
+  else if (ui.unit === 'year') t = '3년 중 <em>'+(cur+1)+'학년</em>을 지나는 중이에요';
+  else t = '전체 '+total+U[0]+' 중 <em>'+(cur+1)+'번째 '+U[0]+'</em>, 앞으로 '+(total-cur-1)+U[0];
+  txt.innerHTML = t;
+  box.setAttribute('aria-label', txt.textContent);
+}
+
+/* ---------- 설정 ---------- */
+function renderSettings(){
+  renderProfile();
+  $('optWeekend').checked = S.excludeWeekends; $('optVac').checked = S.excludeVacations !== false;
+  $('optEntry').value = S.entry; $('optGrad').value = S.grad;
+  $('schedErr').innerHTML = S.entry && S.grad && S.entry >= S.grad ? '<div class="err">졸업일은 입학일보다 뒤여야 해요.</div>' : '';
+  $('exampleNote').hidden = !S.isExample;
+  $('vacList').innerHTML = S.vacations.length ? S.vacations.map(v => {
+    const bad = validDate(v.start) && validDate(v.end) && v.end < v.start;
+    return '<div class="vac-item" data-id="'+esc(v.id)+'">'
+     + '<input class="vname" data-f="label" value="'+esc(v.label||'')+'" placeholder="방학 이름" aria-label="방학 이름">'
+     + '<div class="vac-dates"><input type="date" data-f="start" value="'+esc(v.start||'')+'" aria-label="시작일" min="2000-01-01" max="2100-12-31"><span>~</span>'
+     + '<input type="date" data-f="end" value="'+esc(v.end||'')+'" aria-label="종료일" min="2000-01-01" max="2100-12-31">'
+     + '<button type="button" class="ghost press del" data-act="del" style="margin-left:auto">삭제</button></div>'
+     + (bad ? '<div class="err">종료일이 시작일보다 빨라요. 이 방학은 계산에서 빠져요.</div>' : '')
+     + '</div>';
+  }).join('') : '<p class="note" style="margin:12px 0">아직 입력한 방학이 없어요.</p>';
+}
+function changed(){ S.isExample = false; S.edited = true; save(); renderAll(false); }
+
+/* 내 학교와 학년 */
+function renderProfile(){
+  const sel = $('optSchool');
+  if (!sel.options.length){
+    const grp = t => '<optgroup label="'+t+'">' + SCHOOLS.filter(x => x.type === t).map(x => '<option value="'+esc(x.id)+'">'+esc(x.name)+' ('+esc(x.region)+')</option>').join('') + '</optgroup>';
+    sel.innerHTML = '<option value="">학교를 골라 주세요</option>' + grp('국제고') + grp('외고') + '<option value="other">목록에 없는 학교</option>';
+  }
+  $('applySchool').disabled = !sel.value;
+  $('applySchool').style.opacity = sel.value ? 1 : .4;
+  const sc = SCHOOLS.find(x => x.id === sel.value), st = $('schoolStatus');
+  if (sel.value === 'other') st.textContent = '목록에 없는 학교는 학년에 맞춘 예시 일정을 넣어 드려요. 아래에서 학교 공지에 맞게 날짜를 바꿔 주세요.';
+  else if (sc) st.textContent = sc.name + '의 2026학년도 방학' + (sc.grad ? '과 졸업식' : '') + '은 NEIS에 올라온 날짜예요.' + (sc.grad ? '' : ' 졸업식은 NEIS에 없어서 학사일정을 보고 예상했어요.') + ' 그 뒤 학년도는 예상 날짜예요. 불러오면 지금 입력한 졸업일과 방학이 바뀌어요.';
+  else st.textContent = '학교와 올해 학년을 고르면 그 학교 일정으로 졸업까지 남은 날을 다시 세요.';
+}
+$('optSchool').addEventListener('change', renderProfile);
+$('applySchool').addEventListener('click', () => {
+  const id = $('optSchool').value, grade = +$('optGrade').value;
+  if (!id) return;
+  const sc = SCHOOLS.find(x => x.id === id);
+  if (sc){
+    Object.assign(S, buildSchedule(sc, grade, today), {isExample:false, edited:false});
+  } else {
+    const sy = schoolYearOf(today), entryY = sy - (grade - 1), off = shiftDays(entryY - 2026), ex = EXAMPLE();
+    Object.assign(S, {entry: entryY+'-03-02', grad: toStr(toNum(ex.grad) + off), isExample:true, edited:false, gradEst:false,
+      vacations: ex.vacations.map(v => ({...v, start: toStr(toNum(v.start) + off), end: toStr(toNum(v.end) + off)}))});
+  }
+  S.profile = {school:id, grade};
+  save(); renderAll(false);
+  $('schoolStatus').textContent = sc ? sc.name + ' 일정을 넣었어요. 졸업일은 ' + labelY(S.grad) + (S.gradEst ? '로 예상돼요. 학교 공지가 나오면 아래에서 고쳐 주세요.' : '이에요(NEIS).') : '예시 일정을 학년에 맞춰 넣었어요. 아래에서 학교 공지에 맞게 고쳐 주세요.';
+});
+$('optWeekend').addEventListener('change', e => { S.excludeWeekends = e.target.checked; save(); renderAll(false); });
+$('optVac').addEventListener('change', e => { S.excludeVacations = e.target.checked; save(); renderAll(false); });
+$('chipVac').addEventListener('click', () => { S.excludeVacations = S.excludeVacations === false; save(); renderAll(false); });
+$('chipWk').addEventListener('click', () => { S.excludeWeekends = !S.excludeWeekends; save(); renderAll(false); });
+document.querySelectorAll('[data-tu]').forEach(b => b.addEventListener('click', () => { S.timeUnit = b.dataset.tu; save(); renderHero(); }));
+$('optEntry').addEventListener('change', e => { if (validDate(e.target.value)){ S.entry = e.target.value; changed(); } });
+$('optGrad').addEventListener('change', e => { if (validDate(e.target.value)){ S.grad = e.target.value; S.gradEst = false; changed(); } });
+$('vacList').addEventListener('change', e => {
+  const item = e.target.closest('.vac-item'); if (!item) return;
+  const v = S.vacations.find(x => x.id === item.dataset.id), f = e.target.dataset.f;
+  if (!v || !f) return;
+  v[f] = e.target.value; if (f !== 'label' && v.src) v.src = 'user'; changed();
+});
+$('vacList').addEventListener('click', e => {
+  if (e.target.dataset.act !== 'del') return;
+  const id = e.target.closest('.vac-item').dataset.id;
+  S.vacations = S.vacations.filter(x => x.id !== id); changed();
+});
+$('addVac').addEventListener('click', () => {
+  S.vacations.push({id:'v'+Date.now(), label:'방학 '+(S.vacations.length+1), start:'', end:''});
+  S.isExample = false; save(); renderSettings();
+  const items = $('vacList').querySelectorAll('.vac-item'); items[items.length-1].querySelector('input[type=date]').focus();
+});
+$('resetExample').addEventListener('click', () => { Object.assign(S, EXAMPLE(), {isExample:true, profile:null, edited:false, gradEst:false}); save(); renderAll(false); syncProfileInputs(); });
+
+/* 설정 시트 열고 닫기: 짧은 ease-out, 동작 줄이기면 즉시 */
+const layer = $('layer'); let lastFocus;
+function syncProfileInputs(){ renderProfile(); $('optSchool').value = S.profile ? S.profile.school : ''; if (S.profile) $('optGrade').value = String(S.profile.grade); renderProfile(); }
+function openSheet(focusSchool){
+  lastFocus = document.activeElement; renderSettings(); syncProfileInputs();
+  layer.hidden = false; document.body.style.overflow = 'hidden';
+  void layer.offsetWidth; layer.classList.add('open');
+  (focusSchool ? $('optSchool') : $('closeSettings')).focus({preventScroll:true});
+  if (focusSchool) $('profileTitle').scrollIntoView({block:'start', behavior: reduce.matches ? 'auto' : 'smooth'});
+}
+function closeSheet(){
+  layer.classList.remove('open'); document.body.style.overflow = '';
+  setTimeout(() => { layer.hidden = true; }, reduce.matches ? 0 : 260);
+  if (lastFocus) lastFocus.focus();
+}
+$('openSettings').addEventListener('click', () => openSheet(false));
+$('mySchool').addEventListener('click', () => openSheet(true));
+$('closeSettings').addEventListener('click', closeSheet);
+$('scrim').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !layer.hidden) closeSheet(); });
+
+/* ---------- 나머지 바인딩 ---------- */
+$('numBtn').addEventListener('click', () => { ui.calcOpen = !ui.calcOpen; renderHero(); });
+$('days').addEventListener('click', e => { const mh = e.target.closest('[data-month]'); if (mh){ ui.m = +mh.dataset.month; return setView('month'); } const b = e.target.closest('[data-d]'); if (b) select(b.dataset.d); });
+function step(k){
+  if (ui.view === 'week') return select(toStr(toNum(ui.sel) + 7*k));
+  if (ui.view === 'year'){ ui.y += k; return renderCal(); }
+  ui.m += k; if (ui.m < 0){ ui.m = 11; ui.y--; } if (ui.m > 11){ ui.m = 0; ui.y++; } renderCal();
+}
+$('prevM').addEventListener('click', () => step(-1));
+$('nextM').addEventListener('click', () => step(1));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { ui.unit = b.dataset.unit; S.unit = ui.unit; save(); renderWeeks(); }));
+$('goToday').addEventListener('click', () => select(today));
+bindEditor('todayEditor'); bindEditor('selEditor');
+
+function renderAll(withSettings = true){
+  $('todayDate').textContent = labelY(today);
+  renderHero(); renderCal(); renderSel(); renderWeeks();
+  syncEditor('todayEditor', today);
+  if (withSettings || !layer.hidden) renderSettings();
+}
+mountEditor('todayEditor', 'today'); mountEditor('selEditor', 'sel');
+renderAll();
+
+/* 자정(한국 시간)이 지나면 다시 계산 */
+function tick(){ renderHero(); const t = todayKST(); if (t !== today){ const wasToday = ui.sel === today; today = t; if (wasToday) select(today); renderAll(false); } }
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+}
+</script>
+</body>
+</html>
