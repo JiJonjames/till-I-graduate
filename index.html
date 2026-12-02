@@ -13,7 +13,7 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#f5f5f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);
  --ink2:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#3a3a3c);--fill:light-dark(#f5f5f7,#2c2c2e);
- --blue:light-dark(#0071e3,#2997ff);--blue-ink:light-dark(#0066cc,#2997ff);--blue-soft:light-dark(#e8f1fc,#0b2a4a);
+ --blue:light-dark(#0071e3,#2997ff);--blue-ink:light-dark(#0066cc,#2997ff);--blue-soft:light-dark(#e8f1fc,#0b2a4a);--on:#fff;
  --past:light-dark(#d9d9de,#48484a);--hatch:light-dark(#e3e3e8,#3a3a3c);
  --ease:cubic-bezier(.16,1,.3,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -71,7 +71,7 @@ button,input{font:inherit;color:inherit}
 .check{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-size:16px}
 .check input{appearance:none;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;margin:0;display:grid;place-items:center;flex:none;cursor:pointer}
 .check input:checked{background:var(--blue);border-color:var(--blue)}
-.check input:checked::after{content:"✓";color:#fff;font-size:15px;font-weight:700;line-height:1}
+.check input:checked::after{content:"✓";color:var(--on);font-size:15px;font-weight:700;line-height:1}
 .saved{font-size:13px;color:var(--ink2);margin-left:auto}
 
 /* calendar */
@@ -85,10 +85,10 @@ button,input{font:inherit;color:inherit}
 .wk .d{width:100%;flex-direction:row;justify-content:flex-start;gap:12px;min-height:56px;padding:8px 12px;text-align:left}
 .wk .wd{font-size:13px;color:var(--ink2);width:1.4em;flex:none}
 .wk .n{min-width:2.2em;flex:none;text-align:center}
-.wk .d.sel .wd{color:#fff}
+.wk .d.sel .wd{color:var(--on)}
 .wk .pt{flex:1;font-size:15px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .wk .pt.empty{color:var(--ink2);font-size:14px}
-.wk .d.sel .pt.empty{color:rgba(255,255,255,.8)}
+.wk .d.sel .pt.empty{color:var(--on);opacity:.8}
 .wk .mk{flex:none;width:16px;font-size:15px;height:auto}
 .yr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
 @media(min-width:600px){.yr{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -101,20 +101,34 @@ button,input{font:inherit;color:inherit}
 .mm .pl{box-shadow:inset 0 -2px 0 var(--ink2)}
 .mm .dn{background:var(--ink);color:var(--bg)}
 .mm .today{box-shadow:0 0 0 1.5px var(--blue);font-weight:700;color:var(--blue-ink)}
-.mm .sel{background:var(--blue);color:#fff}
+.mm .sel{background:var(--blue);color:var(--on)}
 .ysum{font-size:14px;color:var(--ink2);margin:0 2px 12px}
 .units{display:inline-flex;margin:12px 0 4px}
 .units button{min-height:36px;padding:0 14px}
 .w.m{width:30px;height:30px;border-radius:7px;font-size:11px;display:grid;place-items:center;font-style:normal;color:var(--ink2);border-width:1.5px}
-.w.m.p{color:var(--ink)}.w.m.c{color:#fff;transform:none;box-shadow:0 0 0 3px var(--blue-soft)}
+.w.m.p{color:var(--ink)}.w.m.c{color:var(--on);transform:none;box-shadow:0 0 0 3px var(--blue-soft)}
 .yrow{margin:10px 0 14px}
 .yrow .yl{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
 .yrow .yl span{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
 .bar{height:14px;border-radius:99px;border:1.5px solid var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--past)}
 .yrow.c .bar{border-color:var(--blue)}.yrow.c .bar i{background:var(--blue)}
+.days,.wk,.yr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.d.rng,.mm b.rng{background:var(--blue-soft);color:var(--blue-ink);animation:pop .22s var(--ease)}
+.d.rng .n{color:var(--blue-ink)}
+.d.rng.re,.d.rng.rs,.mm b.rng.re,.mm b.rng.rs{background:var(--blue);color:var(--on)}
+.d.rng.re .n,.d.rng.rs .n,.d.rng.re .wd,.d.rng.rs .wd,.d.rng.re .pt,.d.rng.rs .pt{color:var(--on)}
+.dragging .d.rng{box-shadow:inset 0 0 0 2px var(--blue)}
+@keyframes pop{0%{transform:scale(.86);opacity:.5}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+.multi{animation:fadein .22s var(--ease)}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--blue);color:var(--on);font-size:15px;font-weight:600}
+.btn:disabled{opacity:.4}
+.mrow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:10px}
+.mnote{font-size:13px;color:var(--ink2);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.dhint{font-size:13px;color:var(--ink2);margin:10px 2px 0}
 .calhead{display:flex;align-items:center;gap:4px;margin-bottom:10px}
-.calhead h3{font-size:20px;font-weight:700;margin:0 auto 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.calhead h3{white-space:nowrap;font-size:clamp(17px,5vw,20px);font-weight:700;margin:0 auto 0 4px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .icon{width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);font-size:18px;display:grid;place-items:center}
 .pillbtn{min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--fill);font-size:14px;font-weight:600}
 .dows,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -123,9 +137,9 @@ button,input{font:inherit;color:inherit}
 .d:hover{background:var(--fill)}
 .d.vac{background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 7px)}
 .d.today .n{box-shadow:0 0 0 2px var(--blue);border-radius:99px;padding:0 7px;font-weight:700;color:var(--blue-ink)}
-.d.sel{background:var(--blue);color:#fff}
-.d.sel .n{color:#fff;box-shadow:none}
-.d.sel.today .n{box-shadow:0 0 0 2px #fff}
+.d.sel{background:var(--blue);color:var(--on)}
+.d.sel .n{color:var(--on);box-shadow:none}
+.d.sel.today .n{box-shadow:0 0 0 2px var(--on)}
 .mk{font-size:11px;line-height:1;height:12px;font-weight:700}
 .d .dot{display:block;width:5px;height:5px;border-radius:50%;background:currentColor;margin-top:3px;opacity:.7}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--ink2)}
@@ -160,6 +174,23 @@ button,input{font:inherit;color:inherit}
 .line label{font-size:16px}
 .pick{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);max-width:60%}
 input[type=date]{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0}
+.tm{border:2px solid transparent;border-radius:14px;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;min-height:44px}
+.tm[aria-pressed=true]{border-color:var(--blue)}
+.tm[aria-pressed=true] span::before{content:"✓ "}
+.tm i{display:block;width:100%;max-width:64px;height:44px;border-radius:9px;border:1px solid var(--line);position:relative;overflow:hidden}
+.tm i::after{content:"";position:absolute;left:8px;right:8px;top:9px;height:7px;border-radius:4px;background:var(--sw-a)}
+.tm i::before{content:"";position:absolute;left:8px;right:22px;bottom:9px;height:5px;border-radius:3px;background:var(--sw-t);opacity:.5}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;padding:10px 0 12px}
+.sw{width:36px;height:36px;border-radius:50%;border:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sw[aria-pressed=true]::after{content:"✓"}
+.sw.pick-c{background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff3b30);position:relative;overflow:hidden}
+.sw.pick-c input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.custom-box{padding-bottom:4px}
+.custom-box .lab{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.seg.small{margin:8px 0 4px}
+.seg.small button{min-height:36px;font-size:14px}
 .switch{appearance:none;width:51px;height:31px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
 .switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
 .switch:checked{background:var(--blue)}.switch:checked::after{transform:translateX(20px)}
@@ -246,11 +277,23 @@ input[type=date]{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid
             <span><i>•</i>계획 있음</span>
             <span><i>✓</i>완료</span>
           </div>
+          <p class="dhint" id="dhint">날짜를 길게 누른 채 끌면 여러 날을 한 번에 고를 수 있어요. 마우스는 바로 끌면 돼요.</p>
         </div>
         <div class="card side" aria-live="polite">
           <h3 class="h2" id="selTitle"></h3>
           <p class="sub" id="selSub"></p>
           <div id="selEditor"></div>
+          <div class="multi" id="multiEd" hidden>
+            <input class="field" type="text" maxlength="120" id="mText" placeholder="고른 날마다 똑같이 넣을 계획" aria-label="고른 날에 넣을 계획">
+            <div class="mrow">
+              <button type="button" class="btn press" id="mApply">모두에 적기</button>
+              <button type="button" class="ghost press" id="mDone">모두 완료</button>
+              <button type="button" class="ghost press" id="mUndone">완료 해제</button>
+              <button type="button" class="ghost press del" id="mClear">계획 지우기</button>
+            </div>
+            <p class="mnote" id="mNote" aria-live="polite"></p>
+            <button type="button" class="ghost press" id="mCancel">선택 풀기</button>
+          </div>
         </div>
       </div>
     </section>
@@ -287,6 +330,33 @@ input[type=date]{min-height:40px;font-size:16px;padding:4px 8px;border:1px solid
       <button class="addbtn press" id="applySchool" type="button">이 학교 일정 불러오기</button>
     </div>
     <p class="note" id="schoolStatus" style="margin-top:6px"></p>
+
+    <p class="gtitle">화면 모드</p>
+    <div class="group">
+      <div class="themes" role="group" aria-label="화면 모드">
+        <button type="button" class="tm press" data-theme-btn="system"><i style="background:linear-gradient(135deg,#fff 50%,#1c1c1e 50%);--sw-a:#0071e3;--sw-t:#888"></i><span>시스템</span></button>
+        <button type="button" class="tm press" data-theme-btn="light"><i style="background:#fff;--sw-a:#0071e3;--sw-t:#1d1d1f"></i><span>화이트</span></button>
+        <button type="button" class="tm press" data-theme-btn="dark"><i style="background:#1c1c1e;--sw-a:#2997ff;--sw-t:#f5f5f7"></i><span>다크</span></button>
+        <button type="button" class="tm press" data-theme-btn="custom"><i id="customPreview"></i><span>커스텀</span></button>
+      </div>
+      <div class="custom-box" id="customBox" hidden>
+        <p class="lab">바탕</p>
+        <div class="seg small" role="group" aria-label="커스텀 바탕">
+          <button type="button" class="press" data-cbase="light">밝게</button>
+          <button type="button" class="press" data-cbase="dark">어둡게</button>
+        </div>
+        <p class="lab">포인트 색</p>
+        <div class="swatches" id="swatches"></div>
+        <p class="lab">배경 색조</p>
+        <div class="seg small" role="group" aria-label="배경 색조">
+          <button type="button" class="press" data-tint="none">기본</button>
+          <button type="button" class="press" data-tint="warm">따뜻하게</button>
+          <button type="button" class="press" data-tint="cool">차갑게</button>
+          <button type="button" class="press" data-tint="green">초록빛</button>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:6px">시스템은 휴대폰이나 컴퓨터의 라이트, 다크 설정을 따라가요.</p>
 
     <p class="gtitle">계산 기준</p>
     <div class="group">
@@ -408,7 +478,8 @@ let storageOK = true;
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ storageOK = false; } }
 
 let today = todayKST();
-const ui = {sel: today, y: +today.slice(0,4), m: +today.slice(5,7)-1, calcOpen:false, view: S.view || 'month', unit: S.unit || 'week'};
+let drag = null;
+const ui = {range: null, sel: today, y: +today.slice(0,4), m: +today.slice(5,7)-1, calcOpen:false, view: S.view || 'month', unit: S.unit || 'week'};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -502,7 +573,8 @@ function vacOn(n){ return S.vacations.some(v => validDate(v.start) && validDate(
 function dayBtn(n, inner, extra){
   const s = toStr(n), p = S.plans[s], cls = ['d','press'];
   if (s === today) cls.push('today');
-  if (s === ui.sel) cls.push('sel');
+  if (s === ui.sel && !ui.range) cls.push('sel');
+  rngCls(s, cls);
   if (vacOn(n)) cls.push('vac');
   const desc = [label(s), s === today ? '오늘' : '', vacOn(n) ? '방학' : '', p && p.done ? '완료' : p && p.text ? '계획: '+p.text : ''].filter(Boolean).join(', ');
   return '<button type="button" class="'+cls.join(' ')+'" data-d="'+s+'" aria-label="'+esc(desc)+'" aria-pressed="'+(s===ui.sel)+'"'+(s===today?' aria-current="date"':'')+'>'+inner+'</button>';
@@ -544,7 +616,8 @@ function renderCal(){
         if (p && p.done){ c.push('dn'); done++; } else if (p && p.text){ c.push('pl'); }
         if (p && p.text) planned++;
         if (s === today) c.push('today');
-        if (s === ui.sel) c.push('sel');
+        if (s === ui.sel && !ui.range) c.push('sel');
+        rngCls(s, c);
         h += '<b class="'+c.join(' ')+'" data-d="'+s+'" title="'+esc(label(s))+'">'+d+'</b>';
       }
       h += '</div></div>';
@@ -553,7 +626,23 @@ function renderCal(){
   }
   days.innerHTML = h;
 }
+function rangeDates(){ if (!ui.range) return []; const out = []; for (let n = toNum(ui.range[0]); n <= toNum(ui.range[1]); n++) out.push(toStr(n)); return out; }
+function rngCls(s, cls){
+  const r = drag && drag.active ? [drag.anchor, drag.cur].sort() : ui.range;
+  if (!r || s < r[0] || s > r[1]) return;
+  cls.push('rng'); if (s === r[0]) cls.push('rs'); if (s === r[1]) cls.push('re');
+}
 function renderSel(){
+  const multi = !!ui.range;
+  $('selEditor').hidden = multi; $('multiEd').hidden = !multi;
+  if (multi){
+    const ds = rangeDates(), planned = ds.filter(d => S.plans[d] && S.plans[d].text).length, done = ds.filter(d => S.plans[d] && S.plans[d].done).length;
+    const a = new Date(toNum(ui.range[0])*DAY), b = new Date(toNum(ui.range[1])*DAY);
+    $('selTitle').textContent = (a.getUTCMonth()+1)+'월 '+a.getUTCDate()+'일 – '+(b.getUTCMonth()!==a.getUTCMonth()?(b.getUTCMonth()+1)+'월 ':'')+b.getUTCDate()+'일';
+    $('selSub').textContent = ds.length+'일 선택, 계획 있는 날 '+planned+'일, 완료 '+done+'일' + (planned ? '. 모두에 적으면 이미 있는 계획도 바뀌어요.' : '');
+    $('mApply').disabled = !$('mText').value.trim();
+    return;
+  }
   $('selTitle').textContent = label(ui.sel);
   const n = toNum(ui.sel), bits = [];
   if (ui.sel === today) bits.push('오늘');
@@ -562,7 +651,7 @@ function renderSel(){
   $('selSub').textContent = bits.join(', ') + '의 계획';
   syncEditor('selEditor', ui.sel);
 }
-function select(s){ ui.sel = s; ui.y = +s.slice(0,4); ui.m = +s.slice(5,7)-1; renderCal(); renderSel(); }
+function select(s){ ui.range = null; ui.sel = s; ui.y = +s.slice(0,4); ui.m = +s.slice(5,7)-1; renderCal(); renderSel(); }
 function setView(v){ ui.view = v; S.view = v; save(); renderCal(); }
 
 /* ---------- 주 단위 시각화 ---------- */
@@ -606,7 +695,7 @@ function renderWeeks(){
 
 /* ---------- 설정 ---------- */
 function renderSettings(){
-  renderProfile();
+  renderProfile(); renderTheme();
   $('optWeekend').checked = S.excludeWeekends; $('optVac').checked = S.excludeVacations !== false;
   $('optEntry').value = S.entry; $('optGrad').value = S.grad;
   $('schedErr').innerHTML = S.entry && S.grad && S.entry >= S.grad ? '<div class="err">졸업일은 입학일보다 뒤여야 해요.</div>' : '';
@@ -702,7 +791,71 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !layer.hid
 
 /* ---------- 나머지 바인딩 ---------- */
 $('numBtn').addEventListener('click', () => { ui.calcOpen = !ui.calcOpen; renderHero(); });
-$('days').addEventListener('click', e => { const mh = e.target.closest('[data-month]'); if (mh){ ui.m = +mh.dataset.month; return setView('month'); } const b = e.target.closest('[data-d]'); if (b) select(b.dataset.d); });
+let suppressUntil = 0;
+$('days').addEventListener('click', e => {
+  if (Date.now() < suppressUntil) return;
+  const mh = e.target.closest('[data-month]'); if (mh){ ui.m = +mh.dataset.month; return setView('month'); }
+  const b = e.target.closest('[data-d]'); if (b) select(b.dataset.d);
+});
+/* 끌어서 여러 날 고르기: 마우스는 바로, 터치는 길게 눌러서 */
+function paintRange(){
+  document.querySelectorAll('#days [data-d]').forEach(el => {
+    const c = []; rngCls(el.dataset.d, c);
+    const was = el.classList.contains('rng');
+    el.classList.toggle('rng', c.includes('rng')); el.classList.toggle('rs', c.includes('rs')); el.classList.toggle('re', c.includes('re'));
+    if (c.includes('rng') || (drag && drag.active)) el.classList.remove('sel'); else if (!ui.range && el.dataset.d === ui.sel) el.classList.add('sel');
+    if (!was && c.includes('rng')){ el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  });
+  $('days').classList.toggle('dragging', !!(drag && drag.active));
+}
+$('days').addEventListener('pointerdown', e => {
+  const c = e.target.closest('[data-d]'); if (!c || e.button > 0) return;
+  drag = {anchor:c.dataset.d, cur:c.dataset.d, active:false, id:e.pointerId, x:e.clientX, y:e.clientY};
+  if (e.pointerType === 'mouse') drag.active = true;
+  else drag.timer = setTimeout(() => { if (drag){ drag.active = true; paintRange(); try { navigator.vibrate && navigator.vibrate(8); } catch(_){} } }, 320);
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.active){ if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8){ clearTimeout(drag.timer); drag = null; } return; }
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest('#days [data-d]');
+  if (c && c.dataset.d !== drag.cur){ drag.cur = c.dataset.d; paintRange(); }
+});
+function endDrag(cancel){
+  if (!drag) return;
+  clearTimeout(drag.timer); const d = drag; drag = null;
+  if (!cancel && d.active && d.anchor !== d.cur){
+    const r = [d.anchor, d.cur].sort(); ui.range = r; ui.sel = d.anchor; suppressUntil = Date.now() + 400;
+    $('mText').value = ''; $('mNote').textContent = '';
+    renderSel();
+  } else if (!cancel && d.active && d.anchor === d.cur && e_isTouch(d)) { /* 길게 눌렀다 뗀 한 칸은 그날 선택 */ select(d.anchor); suppressUntil = Date.now() + 400; }
+  paintRange();
+}
+const e_isTouch = d => d.timer !== undefined;
+window.addEventListener('pointerup', () => endDrag(false));
+window.addEventListener('pointercancel', () => endDrag(true));
+document.addEventListener('touchmove', e => { if (drag && drag.active) e.preventDefault(); }, {passive:false});
+$('days').addEventListener('contextmenu', e => { if (drag) e.preventDefault(); });
+/* 여러 날 한꺼번에 */
+let undoSnap = null;
+function bulk(fn, msg){
+  const ds = rangeDates(); undoSnap = ds.map(d => [d, S.plans[d] ? {...S.plans[d]} : null]);
+  ds.forEach(d => { const p = fn(S.plans[d] ? {...S.plans[d]} : {text:'', done:false}); if (!p.text.trim() && !p.done) delete S.plans[d]; else S.plans[d] = p; });
+  save(); renderCal(); renderSel(); syncEditor('todayEditor', today);
+  $('mNote').innerHTML = esc(msg(ds.length)) + ' <button type="button" class="ghost press" id="mUndo">되돌리기</button>';
+}
+$('mText').addEventListener('input', () => { $('mApply').disabled = !$('mText').value.trim(); });
+$('mText').addEventListener('keydown', e => { if (e.key === 'Enter' && $('mText').value.trim()) $('mApply').click(); });
+$('mApply').addEventListener('click', () => { const t = $('mText').value.trim(); if (t) bulk(p => ({...p, text:t}), n => n+'일에 계획을 적었어요.'); });
+$('mDone').addEventListener('click', () => bulk(p => ({...p, done:true}), n => n+'일을 완료로 표시했어요.'));
+$('mUndone').addEventListener('click', () => bulk(p => ({...p, done:false}), n => n+'일의 완료 표시를 풀었어요.'));
+$('mClear').addEventListener('click', () => bulk(() => ({text:'', done:false}), n => n+'일의 계획을 지웠어요.'));
+$('mNote').addEventListener('click', e => {
+  if (e.target.id !== 'mUndo' || !undoSnap) return;
+  undoSnap.forEach(([d, p]) => { if (p) S.plans[d] = p; else delete S.plans[d]; });
+  undoSnap = null; save(); renderCal(); renderSel(); syncEditor('todayEditor', today);
+  $('mNote').textContent = '되돌렸어요.';
+});
+$('mCancel').addEventListener('click', () => select(ui.sel));
 function step(k){
   if (ui.view === 'week') return select(toStr(toNum(ui.sel) + 7*k));
   if (ui.view === 'year'){ ui.y += k; return renderCal(); }
@@ -714,6 +867,50 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { ui.unit = b.dataset.unit; S.unit = ui.unit; save(); renderWeeks(); }));
 $('goToday').addEventListener('click', () => select(today));
 bindEditor('todayEditor'); bindEditor('selEditor');
+
+/* ---------- 화면 모드 ---------- */
+const ACCENTS = [['파랑','#0071e3'],['초록','#1f9d55'],['보라','#7c4dff'],['주황','#e8590c'],['분홍','#d6336c'],['청록','#0b8b8b'],['먹색','#3a3a3c']];
+const TINTS = {none:['#f5f5f7','#000000','#ffffff','#1c1c1e'], warm:['#f6f1e9','#16130f','#fffdf9','#221e19'], cool:['#eef2f8','#0b1018','#ffffff','#171d26'], green:['#eef4ef','#0c130e','#ffffff','#18211b']};
+const hexRGB = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const lum = h => { const [r,g,b] = hexRGB(h).map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); return .2126*r + .7152*g + .0722*b; };
+const mix = (a, b, t) => '#' + hexRGB(a).map((v,i) => Math.round(v*(1-t) + hexRGB(b)[i]*t).toString(16).padStart(2,'0')).join('');
+function applyTheme(){
+  const t = S.theme || 'system', st = document.documentElement.style;
+  ['--bg','--card','--blue','--blue-ink','--blue-soft','--on','--fill'].forEach(v => st.removeProperty(v));
+  st.colorScheme = t === 'light' ? 'light' : t === 'dark' ? 'dark' : t === 'custom' ? (S.cBase === 'dark' ? 'dark' : 'light') : '';
+  if (t === 'custom'){
+    const dark = S.cBase === 'dark', a = S.cAccent || '#0071e3', tint = TINTS[S.cTint] || TINTS.none;
+    const bg = dark ? tint[1] : tint[0], card = dark ? tint[3] : tint[2];
+    const accent = dark && lum(a) < .08 ? mix(a, '#ffffff', .35) : a; /* 어두운 바탕에서 너무 어두운 색은 조금 밝게 */
+    st.setProperty('--bg', bg); st.setProperty('--card', card);
+    st.setProperty('--blue', accent); st.setProperty('--blue-ink', dark ? mix(accent,'#ffffff',.2) : (lum(accent) > .25 ? mix(accent,'#000000',.35) : accent));
+    st.setProperty('--blue-soft', mix(card, accent, dark ? .28 : .14));
+    st.setProperty('--fill', mix(card, dark ? '#ffffff' : '#000000', dark ? .1 : .045));
+    st.setProperty('--on', lum(accent) > .35 ? '#1d1d1f' : '#ffffff');
+  }
+  let meta = document.querySelector('meta[name=theme-color]');
+  if (!meta){ meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
+  meta.content = getComputedStyle(document.body).backgroundColor;
+}
+function renderTheme(){
+  const t = S.theme || 'system';
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === t));
+  $('customBox').hidden = t !== 'custom';
+  document.querySelectorAll('[data-cbase]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cbase === (S.cBase || 'light')));
+  document.querySelectorAll('[data-tint]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tint === (S.cTint || 'none')));
+  const cur = S.cAccent || '#0071e3', known = ACCENTS.some(x => x[1] === cur);
+  $('swatches').innerHTML = ACCENTS.map(([n,c]) => '<button type="button" class="sw press" style="--c:'+c+'" data-acc="'+c+'" aria-label="'+n+'" aria-pressed="'+(c===cur)+'"></button>').join('')
+    + '<label class="sw pick-c press" aria-label="직접 고르기"'+(known ? '' : ' style="background:'+esc(cur)+'"')+'><input type="color" id="accPick" value="'+esc(cur)+'" aria-label="포인트 색 직접 고르기"></label>';
+  const pv = $('customPreview'), tint = TINTS[S.cTint] || TINTS.none, dark = S.cBase === 'dark';
+  pv.style.background = dark ? tint[3] : tint[2]; pv.style.setProperty('--sw-a', cur); pv.style.setProperty('--sw-t', dark ? '#f5f5f7' : '#1d1d1f');
+}
+function setTheme(patch){ Object.assign(S, patch); save(); applyTheme(); renderTheme(); }
+document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => setTheme({theme: b.dataset.themeBtn})));
+document.querySelectorAll('[data-cbase]').forEach(b => b.addEventListener('click', () => setTheme({cBase: b.dataset.cbase})));
+document.querySelectorAll('[data-tint]').forEach(b => b.addEventListener('click', () => setTheme({cTint: b.dataset.tint})));
+$('swatches').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) setTheme({cAccent: b.dataset.acc}); });
+$('swatches').addEventListener('change', e => { if (e.target.id === 'accPick' && /^#[0-9a-f]{6}$/i.test(e.target.value)) setTheme({cAccent: e.target.value.toLowerCase()}); });
+applyTheme();
 
 function renderAll(withSettings = true){
   $('todayDate').textContent = labelY(today);
